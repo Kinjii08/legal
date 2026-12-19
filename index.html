@@ -40,7 +40,8 @@
 <tr><td>Ton historique de révision : dates et notes données à chaque carte</td><td>Calculer quand te reproposer chaque carte</td></tr>
 <tr><td>Les avis que tu envoies depuis le Profil (« Donner mon avis »), avec la version de l'application, le modèle et la version du système de ton téléphone, et la langue de l'application</td><td>Lire tes retours et reproduire les problèmes signalés pendant la bêta</td></tr>
 <tr><td>Les rapports de plantage : l'erreur survenue, l'endroit du code concerné, la version de l'application, le modèle et la version du système de ton téléphone</td><td>Repérer et corriger les plantages</td></tr>
-<tr><td>Les statistiques d'usage : écrans ouverts, séances commencées et finies, imports réussis ou non (avec leur durée), avec l'identifiant de ton compte, la version de l'application et le modèle de ton téléphone</td><td>Voir où l'application gêne ou décroche pendant la bêta, et l'améliorer</td></tr>
+<tr><td>Les statistiques d'usage : écrans ouverts, séances commencées et finies, imports réussis ou non (avec leur durée), avec l'identifiant de ton compte, la version de l'application et le modèle de ton téléphone</td><td>Voir où l'application gêne ou décroche, et l'améliorer</td></tr>
+<tr><td>Les enregistrements de session : des images de l'écran de l'application pendant que tu l'utilises, avec les endroits que tu touches, où tout le texte et toutes les images sont masqués</td><td>Revoir où l'on hésite ou se perd dans l'application, et la corriger</td></tr>
 </table>
 <p>L'application ne contient ni publicité ni outil de suivi publicitaire. Tes données ne sont ni vendues ni utilisées pour établir un profil publicitaire.</p>
 
@@ -55,14 +56,16 @@
 <h2>Rapports de plantage</h2>
 <p>Quand l'application plante, un rapport technique est envoyé à Sentry (Functional Software, Inc.), qui l'héberge dans un centre de données situé en Allemagne (Union européenne). Ce rapport ne contient ni ton adresse e-mail, ni ton compte, ni le contenu de tes cartes, ni capture d'écran, et nous avons demandé à Sentry de ne pas enregistrer ton adresse IP. Il sert uniquement à corriger les plantages et est effacé automatiquement au bout de 30 jours.</p>
 <h2>Statistiques d'usage</h2>
-<p>Pendant la bêta, l'application envoie des statistiques d'usage à PostHog (PostHog Inc.), qui les héberge dans un centre de données situé en Allemagne (Union européenne). Elles disent quels écrans tu ouvres, si tu finis tes séances et si tes imports réussissent. Elles ne contiennent ni ton adresse e-mail, ni le contenu de tes cours ou de tes cartes, et nous avons demandé à PostHog de ne pas enregistrer ton adresse IP. Elles ne servent qu'à améliorer l'application, jamais à de la publicité. Tu peux les couper à tout moment dans le Profil (« Partager mes statistiques d'usage »).</p>
+<p>L'application envoie des statistiques d'usage à PostHog (PostHog Inc.), qui les héberge dans un centre de données situé en Allemagne (Union européenne). Elles disent quels écrans tu ouvres, si tu finis tes séances et si tes imports réussissent. Elles ne contiennent ni ton adresse e-mail, ni le contenu de tes cours ou de tes cartes, et nous avons demandé à PostHog de ne pas enregistrer ton adresse IP. Elles ne servent qu'à améliorer l'application, jamais à de la publicité. Tu peux les couper à tout moment dans le Profil (« Partager mes statistiques d'usage »).</p>
+<h2>Enregistrements de session</h2>
+<p>Pour comprendre où l'application gêne, nous enregistrons aussi des sessions d'utilisation chez PostHog, au même endroit que les statistiques : une suite d'images de l'écran de l'application et les endroits que tu touches, comme une courte vidéo. Tout le texte et toutes les images y sont remplacés par des pavés gris : on n'y voit ni le contenu de tes cours et de tes cartes, ni ce que tu tapes, ni tes photos, ni les pages que tu importes. Seuls les noms des onglets restent lisibles. Rien n'est enregistré en dehors de l'application. Pendant la bêta, toutes les sessions sont enregistrées ; dans la version publique, seule une partie l'est, tirée au hasard. Les enregistrements sont effacés au bout de 30 jours. Ils s'arrêtent avec les statistiques d'usage quand tu coupes « Partager mes statistiques d'usage » dans le Profil.</p>
 <p>Nous mesurons aussi, à partir de notre propre base de données, la justesse de l'algorithme de révision (en comparant ce qu'il prévoyait à tes réponses) et la qualité des cartes proposées par l'intelligence artificielle (gardées, écartées ou corrigées). Ces mesures n'utilisent que les données déjà décrites plus haut et ne quittent pas notre hébergeur.</p>
 
 <h2>Où sont tes données</h2>
 <p>Ton compte et tes contenus sont hébergés par Supabase, dans un centre de données situé en Irlande (Union européenne). Les échanges entre l'application et le serveur sont chiffrés. Chaque compte n'a accès qu'à ses propres données. Le traitement par le prestataire d'intelligence artificielle peut avoir lieu hors de l'Union européenne, dans le cadre des garanties prévues par le RGPD.</p>
 
 <h2>Durée de conservation</h2>
-<p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte depuis l'application, ton compte, tes cours, tes fichiers importés, tes cartes, ton historique et tes avis sont effacés tout de suite. Les rapports de plantage, qui ne sont pas reliés à ton compte, sont effacés au bout de 30 jours. Les statistiques d'usage sont effacées au bout d'un an au plus tard, et sur demande avec ton compte.</p>
+<p>Tes données sont conservées tant que ton compte existe. Quand tu supprimes ton compte depuis l'application, ton compte, tes cours, tes fichiers importés, tes cartes, ton historique et tes avis sont effacés tout de suite. Les rapports de plantage, qui ne sont pas reliés à ton compte, sont effacés au bout de 30 jours. Les statistiques d'usage sont effacées au bout d'un an au plus tard, et sur demande avec ton compte. Les enregistrements de session sont effacés au bout de 30 jours.</p>
 
 <h2 id="suppression">Supprimer ton compte et tes données</h2>
 <p>Dans l'application : onglet Profil, puis « Supprimer mon compte ». Tout est effacé tout de suite.</p>
@@ -99,7 +102,8 @@
 <tr><td>Your review history: dates and the rating you give each card</td><td>To work out when to show each card again</td></tr>
 <tr><td>The feedback you send from the Profile tab (“Give feedback”), with the app version, your phone model and system version, and the app language</td><td>To read your feedback and reproduce reported problems during the beta</td></tr>
 <tr><td>Crash reports: the error that occurred, where in the code it happened, the app version, your phone model and system version</td><td>To find and fix crashes</td></tr>
-<tr><td>Usage statistics: screens opened, review sessions started and finished, imports that worked or not (and how long they took), with your account identifier, the app version and your phone model</td><td>To see where the app gets in the way during the beta, and improve it</td></tr>
+<tr><td>Usage statistics: screens opened, review sessions started and finished, imports that worked or not (and how long they took), with your account identifier, the app version and your phone model</td><td>To see where the app gets in the way, and improve it</td></tr>
+<tr><td>Session recordings: images of the app's screen while you use it, with the places you tap, where all text and all images are masked</td><td>To see where people hesitate or get lost in the app, and fix it</td></tr>
 </table>
 <p>The app contains no ads and no advertising trackers. Your data is not sold and is not used to build an advertising profile.</p>
 
@@ -114,14 +118,16 @@
 <h2>Crash reports</h2>
 <p>When the app crashes, a technical report is sent to Sentry (Functional Software, Inc.), which hosts it in a data centre located in Germany (European Union). The report contains neither your email address, your account, the content of your cards nor any screenshot, and we have asked Sentry not to store your IP address. It is only used to fix crashes and is deleted automatically after 30 days.</p>
 <h2>Usage statistics</h2>
-<p>During the beta, the app sends usage statistics to PostHog (PostHog Inc.), which hosts them in a data centre located in Germany (European Union). They show which screens you open, whether you finish your sessions and whether your imports work. They contain neither your email address nor the content of your courses or cards, and we have asked PostHog not to store your IP address. They are only used to improve the app, never for advertising. You can turn them off at any time in the Profile tab (“Share usage statistics”).</p>
+<p>The app sends usage statistics to PostHog (PostHog Inc.), which hosts them in a data centre located in Germany (European Union). They show which screens you open, whether you finish your sessions and whether your imports work. They contain neither your email address nor the content of your courses or cards, and we have asked PostHog not to store your IP address. They are only used to improve the app, never for advertising. You can turn them off at any time in the Profile tab (“Share usage statistics”).</p>
+<h2>Session recordings</h2>
+<p>To understand where the app gets in the way, we also record usage sessions with PostHog, in the same place as the statistics: a series of images of the app's screen and the places you tap, like a short video. All text and all images are replaced by grey blocks: they show neither the content of your courses and cards, nor what you type, nor your photos, nor the pages you import. Only the names of the tabs stay readable. Nothing outside the app is recorded. During the beta, every session is recorded; in the public version, only a random share is. Recordings are deleted after 30 days. They stop along with usage statistics when you turn off “Share usage statistics” in the Profile tab.</p>
 <p>We also measure, from our own database, how accurate the review algorithm is (by comparing what it predicted with your answers) and the quality of the cards suggested by the artificial intelligence (kept, discarded or corrected). These measurements only use the data described above and never leave our hosting provider.</p>
 
 <h2>Where your data is</h2>
 <p>Your account and content are hosted by Supabase in a data centre located in Ireland (European Union). Traffic between the app and the server is encrypted. Each account can only access its own data. Processing by the artificial intelligence provider may take place outside the European Union, under the safeguards required by the GDPR.</p>
 
 <h2>Retention</h2>
-<p>Your data is kept for as long as your account exists. When you delete your account from the app, your account, course material, imported files, cards, history and feedback are erased immediately. Crash reports, which are not linked to your account, are deleted after 30 days. Usage statistics are deleted after one year at most, and on request together with your account.</p>
+<p>Your data is kept for as long as your account exists. When you delete your account from the app, your account, course material, imported files, cards, history and feedback are erased immediately. Crash reports, which are not linked to your account, are deleted after 30 days. Usage statistics are deleted after one year at most, and on request together with your account. Session recordings are deleted after 30 days.</p>
 
 <h2>Delete your account and data</h2>
 <p>In the app: Profile tab, then “Delete my account”. Everything is erased immediately.</p>
