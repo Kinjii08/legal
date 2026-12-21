@@ -1,6 +1,6 @@
 # Pages légales
 
-Pages publiques de l'application Codex (nom provisoire, identifiant Android `empire.app`), servies par GitHub Pages.
+Pages publiques de l'application Shoshin (éditeur Hansei, identifiant Android `empire.app`), servies par GitHub Pages.
 
 - `index.html` : politique de confidentialité (FR et EN)
 - `suppression.html` : supprimer son compte et ses données (FR et EN)
