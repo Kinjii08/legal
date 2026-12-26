@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Relier une IA à Shoshin</title>
+<!--
+  Page d'accord du serveur MCP de Shoshin (fonction Supabase `mcp`).
+
+  Quand une IA (Claude, ChatGPT, Cursor…) veut se relier au compte de
+  quelqu'un, Supabase Auth envoie cette personne ici avec
+  `?authorization_id=…`. Elle se connecte à son compte Shoshin si besoin,
+  lit ce que l'IA pourra faire, puis autorise ou refuse. Supabase n'héberge
+  pas cette page : elle doit être servie à « Site URL + chemin d'accord »
+  (réglage Authentication > OAuth Server du projet).
+
+  Les deux constantes ci-dessous sont publiques (les mêmes que dans l'app).
+  Ce que la page promet (« elle ne pourra pas supprimer… ») est tenu par la
+  base : migration 20261224010000_ia_reliee.sql.
+-->
+<style>
+  :root {
+    --paper: #F3EEE4; --card: #FBF8F2; --ink: #1F1C24; --soft: #5E5A63;
+    --line: #DCD3C2; --edge: #8A8173; --indigo: #2F3E8F; --error: #A33A2B;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 26rem; margin: 0 auto; padding: 2.5rem 1.5rem 2rem; }
+  .enso { display: block; margin: 0 auto 1.5rem; }
+  h1 {
+    font: 400 1.6rem/1.3 "Zen Old Mincho", Georgia, "Times New Roman", serif;
+    text-align: center; margin: 0 0 .4rem; overflow-wrap: anywhere;
+  }
+  .who { text-align: center; color: var(--soft); margin: 0 0 1.5rem; font-size: .95rem; overflow-wrap: anywhere; }
+  .box { background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 1.1rem 1.2rem; }
+  .box h2 { font-size: .95rem; font-weight: 500; margin: 0 0 .5rem; }
+  .box h2 + ul + h2 { margin-top: 1rem; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: .3rem 0 .3rem 2rem; position: relative; }
+  li::before { position: absolute; left: .2rem; font-weight: 700; }
+  .can li::before { content: "✓"; color: var(--indigo); }
+  .cannot li { color: var(--soft); }
+  .cannot li::before { content: "✕"; color: var(--soft); }
+  form label { display: block; font-size: .9rem; color: var(--soft); margin: .9rem 0 .25rem; }
+  input {
+    width: 100%; font: inherit; padding: .7rem .8rem; color: var(--ink);
+    background: var(--card); border: 1.5px solid var(--edge); border-radius: 8px;
+  }
+  button {
+    width: 100%; font: inherit; font-weight: 700; padding: .85rem 1rem; margin-top: .8rem;
+    border-radius: 8px; border: 1.5px solid var(--edge); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  button.main { background: var(--indigo); border-color: var(--indigo); color: #fff; margin-top: 1.6rem; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .note { text-align: center; color: var(--soft); font-size: .9rem; margin: 1.2rem 0 0; }
+  .error { color: var(--error); margin: 1rem 0 0; text-align: center; }
+  .grants li { display: flex; align-items: center; gap: .8rem; padding: .5rem 0; }
+  .grants li span { flex: 1; overflow-wrap: anywhere; }
+  .grants li small { display: block; color: var(--soft); }
+  .grants button { width: auto; margin: 0; padding: .45rem .9rem; color: var(--indigo); }
+  #none { margin: 0; color: var(--soft); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <svg class="enso" width="72" height="72" viewBox="0 0 200 200" aria-hidden="true">
+    <path d="M75 39 A66 66 0 1 1 41 76" fill="none" stroke="#1F1C24" stroke-width="15" stroke-linecap="round"/>
+  </svg>
+
+  <!-- Chargement, ou lien invalide -->
+  <section id="wait">
+    <h1 data-t="loading"></h1>
+  </section>
+
+  <!-- Se connecter à son compte Shoshin -->
+  <section id="signin" hidden>
+    <h1 data-t="signinTitle"></h1>
+    <p class="who" data-t="signinWhy"></p>
+    <form id="form">
+      <label for="email" data-t="email"></label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="password" data-t="password"></label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button class="main" type="submit" data-t="signin"></button>
+    </form>
+    <button id="google" type="button" data-t="google"></button>
+  </section>
+
+  <!-- Autoriser ou refuser -->
+  <section id="consent" hidden>
+    <h1 id="title"></h1>
+    <p class="who" id="who"></p>
+    <p class="who" id="where"></p>
+    <div class="box">
+      <h2 data-t="can"></h2>
+      <ul class="can">
+        <li data-t="can1"></li>
+        <li data-t="can2"></li>
+        <li data-t="can3"></li>
+      </ul>
+      <h2 data-t="cannot"></h2>
+      <ul class="cannot">
+        <li data-t="cannot1"></li>
+        <li data-t="cannot2"></li>
+      </ul>
+    </div>
+    <button class="main" id="approve" type="button" data-t="approve"></button>
+    <button id="deny" type="button" data-t="deny"></button>
+    <p class="note" data-t="later"></p>
+    <p class="note"><a href="#" id="other" data-t="other"></a></p>
+  </section>
+
+  <!-- Sans demande en cours : les IA déjà reliées, à retirer si on veut -->
+  <section id="linked" hidden>
+    <h1 data-t="linkedTitle"></h1>
+    <p class="who" id="who2"></p>
+    <div class="box">
+      <p id="none" data-t="none" hidden></p>
+      <ul id="grants" class="grants"></ul>
+    </div>
+  </section>
+
+  <p class="error" id="error" role="alert" hidden></p>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm";
+
+// Publiques, comme dans l'app. Bêta pour l'instant.
+const SUPABASE_URL = "https://sdfslzkdtpqcapsotynj.supabase.co";
+const SUPABASE_KEY = "sb_publishable_B8EndeI5Fj7zvHCZ2Ae_uA_IAjLgLGA";
+
+const texts = {
+  fr: {
+    page: "Relier une IA à Shoshin",
+    loading: "Un instant…",
+    signinTitle: "Connecte-toi à Shoshin",
+    signinWhy: "Une IA demande à se relier à ton compte. Connecte-toi pour voir sa demande.",
+    email: "E-mail", password: "Mot de passe", signin: "Se connecter",
+    google: "Continuer avec Google",
+    title: (name) => `${name} veut se relier à ton compte Shoshin`,
+    who: (email) => `Connecté : ${email}`,
+    where: (host) => `Demande venue de ${host}`,
+    can: "Cette IA pourra",
+    can1: "Voir tes cours et tes cartes",
+    can2: "Créer des cours et des cartes",
+    can3: "Modifier une carte",
+    cannot: "Elle ne pourra pas",
+    cannot1: "Supprimer un cours, une carte ou ton compte",
+    cannot2: "Voir ton mot de passe ni tes fichiers",
+    approve: "Autoriser", deny: "Refuser",
+    later: "Tu peux la retirer quand tu veux, sur cette même page.",
+    linkedTitle: "Les IA reliées à ton compte",
+    none: "Aucune IA n'est reliée à ton compte.",
+    remove: "Retirer",
+    since: (date) => `Depuis le ${date}`,
+    other: "Ce n'est pas ton compte ? Changer de compte",
+    anAi: "Une IA",
+    badLink: "Ce lien n'est plus valable. Relance la connexion depuis ton IA.",
+    closed: "Relier une IA n'est pas encore ouvert à ton compte.",
+    badLogin: "E-mail ou mot de passe incorrect.",
+    failed: "Ça n'a pas marché. Réessaie dans un instant.",
+  },
+  en: {
+    page: "Link an AI to Shoshin",
+    loading: "One moment…",
+    signinTitle: "Sign in to Shoshin",
+    signinWhy: "An AI is asking to link to your account. Sign in to see its request.",
+    email: "Email", password: "Password", signin: "Sign in",
+    google: "Continue with Google",
+    title: (name) => `${name} wants to link to your Shoshin account`,
+    who: (email) => `Signed in: ${email}`,
+    where: (host) => `Request from ${host}`,
+    can: "This AI will be able to",
+    can1: "See your courses and cards",
+    can2: "Create courses and cards",
+    can3: "Edit a card",
+    cannot: "It won't be able to",
+    cannot1: "Delete a course, a card or your account",
+    cannot2: "See your password or your files",
+    approve: "Allow", deny: "Decline",
+    later: "You can remove it whenever you want, on this same page.",
+    linkedTitle: "AIs linked to your account",
+    none: "No AI is linked to your account.",
+    remove: "Remove",
+    since: (date) => `Since ${date}`,
+    other: "Not your account? Switch account",
+    anAi: "An AI",
+    badLink: "This link is no longer valid. Start the connection again from your AI.",
+    closed: "Linking an AI isn't open to your account yet.",
+    badLogin: "Wrong email or password.",
+    failed: "That didn't work. Try again in a moment.",
+  },
+};
+const lang = (navigator.language || "fr").toLowerCase().startsWith("fr") ? "fr" : "en";
+const t = texts[lang];
+document.documentElement.lang = lang;
+document.title = t.page;
+for (const el of document.querySelectorAll("[data-t]")) el.textContent = t[el.dataset.t];
+
+const $ = (id) => document.getElementById(id);
+const show = (id) => {
+  for (const s of ["wait", "signin", "consent", "linked"]) $(s).hidden = s !== id;
+};
+const fail = (message) => {
+  $("error").textContent = message;
+  $("error").hidden = false;
+};
+const busy = (on) => {
+  for (const b of document.querySelectorAll("button")) b.disabled = on;
+};
+
+const authorizationId = new URLSearchParams(location.search).get("authorization_id");
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/** Ne suit que les adresses http(s) que Supabase renvoie. */
+function leave(url) {
+  const target = new URL(url);
+  if (target.protocol !== "https:" && target.protocol !== "http:") throw new Error("adresse refusée");
+  location.assign(target.href);
+}
+
+async function start() {
+  $("error").hidden = true;
+  const { data: session } = await supabase.auth.getSession();
+  if (!session.session) return show("signin");
+  // Accès réservé : sans ligne à soi dans `ia_autorisee`, rien à autoriser.
+  // Le serveur applique la même règle ; ici on évite seulement un accord inutile.
+  const allowed = await supabase.from("ia_autorisee").select("user_id").limit(1);
+  if (allowed.error || allowed.data.length === 0) {
+    show("wait");
+    $("wait").firstElementChild.textContent = t.page;
+    return fail(t.closed);
+  }
+  if (!authorizationId) return listLinked(session.session.user.email ?? "");
+
+  const { data, error } = await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
+  if (error || !data) {
+    show("wait");
+    $("wait").firstElementChild.textContent = t.page;
+    return fail(t.badLink);
+  }
+  // Déjà autorisée : Supabase renvoie directement l'adresse de retour.
+  if (!("authorization_id" in data)) return leave(data.redirect_url);
+
+  // Le nom vient de l'IA elle-même : affiché comme du texte, jamais du HTML.
+  const name = String(data.client?.name || t.anAi).slice(0, 60);
+  $("title").textContent = t.title(name);
+  $("who").textContent = t.who(session.session.user.email ?? "");
+  // Le nom est déclaré par l'IA ; l'adresse où elle sera renvoyée ne ment pas.
+  let host = "";
+  try {
+    host = new URL(data.redirect_uri).host;
+  } catch { /* adresse illisible : rien à montrer */ }
+  $("where").textContent = host ? t.where(host) : "";
+  show("consent");
+}
+
+/** Sans demande en cours : la liste des IA reliées, chacune avec « Retirer ». */
+async function listLinked(email) {
+  $("who2").textContent = t.who(email);
+  const { data, error } = await supabase.auth.oauth.listGrants();
+  if (error) return fail(t.failed);
+  const list = $("grants");
+  list.replaceChildren();
+  for (const grant of data ?? []) {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = String(grant.client?.name || t.anAi).slice(0, 60);
+    const since = document.createElement("small");
+    const date = new Date(grant.granted_at);
+    if (!isNaN(date)) since.textContent = t.since(date.toLocaleDateString(lang, { day: "numeric", month: "long" }));
+    label.append(since);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = t.remove;
+    remove.addEventListener("click", async () => {
+      busy(true);
+      const { error } = await supabase.auth.oauth.revokeGrant({ clientId: grant.client.id });
+      busy(false);
+      if (error) return fail(t.failed);
+      listLinked(email);
+    });
+    item.append(label, remove);
+    list.append(item);
+  }
+  $("none").hidden = (data ?? []).length > 0;
+  show("linked");
+}
+
+async function decide(approve) {
+  busy(true);
+  $("error").hidden = true;
+  const { data, error } = approve
+    ? await supabase.auth.oauth.approveAuthorization(authorizationId)
+    : await supabase.auth.oauth.denyAuthorization(authorizationId);
+  if (error || !data?.redirect_url) {
+    busy(false);
+    return fail(t.failed);
+  }
+  leave(data.redirect_url);
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  busy(true);
+  $("error").hidden = true;
+  const { error } = await supabase.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value,
+  });
+  busy(false);
+  if (error) return fail(t.badLogin);
+  start();
+});
+$("google").addEventListener("click", () =>
+  // Retour sur cette même page, demande d'accord comprise.
+  supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.href } }));
+$("approve").addEventListener("click", () => decide(true));
+$("deny").addEventListener("click", () => decide(false));
+$("other").addEventListener("click", async (event) => {
+  event.preventDefault();
+  // Ne ferme que la session de cette page, pas celle de l'app.
+  await supabase.auth.signOut({ scope: "local" });
+  start();
+});
+
+start().catch(() => fail(t.failed));
+</script>
+</body>
+</html>
